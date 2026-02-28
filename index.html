@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Excavation</title>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Cinzel:wght@400;600&family=Inconsolata:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --void-bg:    #05040A;
+  --surface:    #0E0C0A;
+  --surface2:   #141210;
+  --water:      #4A9ECC;
+  --water-dim:  rgba(74,158,204,0.09);
+  --earth-c:    #7A5C3A;
+  --earth-light:#C49A5A;
+  --earth-dim:  rgba(122,92,58,0.1);
+  --air:        #9ECFB8;
+  --air-dim:    rgba(158,207,184,0.08);
+  --fire:       #CC5A3A;
+  --fire-dim:   rgba(204,90,58,0.09);
+  --gold:       #C9913D;
+  --gold-light: #E8B86D;
+  --gold-dim:   rgba(201,145,61,0.09);
+  --white:      #F0E8D8;
+  --white-dim:  rgba(240,232,216,0.5);
+  --border:     rgba(240,232,216,0.065);
+}
+
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+
+body{
+  background:var(--void-bg);color:var(--white);
+  font-family:'EB Garamond',Georgia,serif;
+  min-height:100vh;overflow-x:hidden;cursor:none;
+}
+
+.cur{position:fixed;pointer-events:none;z-index:9999;width:4px;height:13px;background:var(--gold-light);border-radius:1px;transform:translate(-50%,-50%) rotate(45deg);box-shadow:0 0 8px var(--gold),0 0 18px rgba(201,145,61,0.25);}
+.cur-r{position:fixed;pointer-events:none;z-index:9998;width:22px;height:22px;border:1px solid rgba(201,145,61,0.18);border-radius:50%;transform:translate(-50%,-50%);}
+
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1000;opacity:0.3;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");}
+body::after{content:'';position:fixed;top:-100%;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,rgba(158,207,184,0.055),transparent);animation:scan 13s linear infinite;pointer-events:none;z-index:999;}
+@keyframes scan{to{top:200%;}}
+
+.bg-left{position:fixed;left:0;top:0;bottom:0;width:48%;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(158,207,184,0.014) 1px,transparent 1px),linear-gradient(90deg,rgba(158,207,184,0.014) 1px,transparent 1px);background-size:36px 36px;mask-image:linear-gradient(to right,black 50%,transparent 100%);}
+.bg-right{position:fixed;right:0;top:0;bottom:0;width:60%;pointer-events:none;z-index:0;background:radial-gradient(ellipse 90% 120% at 100% 50%,rgba(40,28,16,0.65) 0%,transparent 70%);mask-image:linear-gradient(to left,black 30%,transparent 100%);}
+.split-rule{position:fixed;left:50%;top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,rgba(201,145,61,0.06) 15%,rgba(201,145,61,0.22) 50%,rgba(201,145,61,0.06) 85%,transparent);transform:translateX(-50%);pointer-events:none;z-index:2;}
+
+.orb{position:fixed;border-radius:50%;filter:blur(130px);pointer-events:none;z-index:0;}
+.orb-w{width:420px;height:420px;top:-100px;left:-80px;background:radial-gradient(circle,rgba(74,158,204,0.04) 0%,transparent 70%);animation:ob 24s ease-in-out infinite;}
+.orb-e{width:500px;height:600px;bottom:-150px;right:-100px;background:radial-gradient(ellipse,rgba(122,92,58,0.055) 0%,transparent 70%);animation:ob 20s ease-in-out infinite reverse;}
+.orb-f{width:280px;height:280px;top:40%;right:15%;background:radial-gradient(circle,rgba(204,90,58,0.032) 0%,transparent 70%);animation:ob 16s ease-in-out infinite 4s;}
+.orb-v{width:350px;height:350px;bottom:10%;left:20%;background:radial-gradient(circle,rgba(201,145,61,0.038) 0%,transparent 70%);animation:ob 19s ease-in-out infinite 8s;}
+@keyframes ob{0%,100%{transform:translate(0,0)}33%{transform:translate(20px,-28px)}66%{transform:translate(-18px,18px)}}
+
+.code-col{position:fixed;top:0;bottom:0;font-family:'Inconsolata',monospace;font-size:10px;line-height:1.9;color:rgba(158,207,184,0.1);pointer-events:none;z-index:1;overflow:hidden;white-space:nowrap;user-select:none;}
+
+main{position:relative;z-index:10;min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:clamp(48px,8vh,100px) clamp(24px,6vw,80px);}
+
+/* VOID — opening */
+.sec-void{text-align:center;max-width:700px;margin-bottom:clamp(32px,4vh,52px);}
+
+.eyebrow{font-family:'Inconsolata',monospace;font-size:9px;letter-spacing:0.55em;text-transform:uppercase;color:rgba(201,145,61,0.42);margin-bottom:clamp(28px,4vh,50px);display:flex;align-items:center;justify-content:center;gap:16px;animation:fadeUp 0.8s ease 0.05s both;}
+.eyebrow::before,.eyebrow::after{content:'';width:22px;height:1px;background:rgba(201,145,61,0.28);}
+
+.title-wrap{margin-bottom:clamp(14px,2.5vh,26px);animation:fadeUp 0.9s ease 0.15s both;}
+.title-the{display:block;font-family:'Inconsolata',monospace;font-size:11px;letter-spacing:0.6em;text-transform:uppercase;color:rgba(240,232,216,0.22);margin-bottom:6px;}
+.title-main{display:block;font-family:'Cinzel',serif;font-size:clamp(56px,12vw,148px);font-weight:400;line-height:0.88;letter-spacing:-0.02em;color:var(--white);position:relative;}
+.title-main::after{content:'EXCAVATION';position:absolute;inset:0;background:linear-gradient(128deg,transparent 0%,transparent 38%,rgba(201,145,61,0.45) 42%,rgba(232,184,109,0.72) 50%,rgba(201,145,61,0.45) 58%,transparent 62%,transparent 100%);-webkit-background-clip:text;background-clip:text;color:transparent;pointer-events:none;}
+
+.stages{display:flex;justify-content:center;gap:0;margin-bottom:clamp(32px,5vh,60px);animation:fadeUp 0.8s ease 0.3s both;}
+.stage{padding:8px 18px;font-family:'Inconsolata',monospace;font-size:8px;letter-spacing:0.35em;text-transform:uppercase;border:1px solid var(--border);color:rgba(240,232,216,0.17);transition:all 0.5s cubic-bezier(0.4,0,0.2,1);cursor:default;position:relative;overflow:hidden;}
+.stage:not(:last-child){border-right:none;}
+.stage:first-child{border-radius:2px 0 0 2px;}
+.stage:last-child{border-radius:0 2px 2px 0;}
+.stage.active{color:var(--gold-light);border-color:rgba(201,145,61,0.26);background:rgba(201,145,61,0.05);}
+.stage.active::after{content:'';position:absolute;bottom:0;left:0;right:0;height:1px;background:var(--gold);box-shadow:0 0 6px var(--gold);}
+
+/* WATER — flow, currency */
+.sec-water{max-width:560px;text-align:center;margin-bottom:clamp(32px,4vh,56px);animation:fadeUp 0.9s ease 0.4s both;}
+.sec-water p{font-family:'EB Garamond',serif;font-size:clamp(18px,2.4vw,22px);font-style:italic;color:var(--white-dim);line-height:1.75;margin-bottom:1.4em;}
+.sec-water p:last-child{margin:0;}
+.sec-water strong{color:var(--white);font-style:normal;font-weight:500;}
+.w-a{border-bottom:1px solid rgba(74,158,204,0.28);padding-bottom:1px;}
+
+/* EARTH — five recognition cards */
+.sec-earth{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:580px;width:100%;margin-bottom:clamp(32px,4vh,56px);animation:fadeUp 0.9s ease 0.52s both;}
+@media(max-width:500px){.sec-earth{grid-template-columns:1fr;}}
+
+.e-card{background:var(--surface);border:1px solid var(--border);border-radius:2px;padding:18px 20px;position:relative;overflow:hidden;transition:border-color 0.3s,background 0.3s;}
+.e-card:hover{background:var(--surface2);}
+.e-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(to right,transparent,var(--ec,rgba(201,145,61,0.2)),transparent);opacity:0;transition:opacity 0.3s;}
+.e-card:hover::before{opacity:1;}
+
+/* Element color per card — never labeled */
+.e-card:nth-child(1){--ec:rgba(74,158,204,0.35);}    /* water */
+.e-card:nth-child(2){--ec:rgba(196,154,90,0.35);}     /* earth */
+.e-card:nth-child(3){--ec:rgba(158,207,184,0.35);}    /* air */
+.e-card:nth-child(4){--ec:rgba(204,90,58,0.35);}      /* fire */
+.e-card:nth-child(5){--ec:rgba(201,145,61,0.45);grid-column:1/-1;text-align:center;background:linear-gradient(135deg,var(--surface) 0%,rgba(201,145,61,0.04) 100%);}
+@media(max-width:500px){.e-card:nth-child(5){grid-column:1;}}
+
+.e-sym{font-family:'Cinzel',serif;font-size:14px;color:var(--ec);opacity:0.55;margin-bottom:8px;display:block;transition:opacity 0.3s;}
+.e-card:hover .e-sym{opacity:0.9;}
+.e-txt{font-family:'EB Garamond',serif;font-size:15px;font-style:italic;color:var(--white-dim);line-height:1.55;}
+
+/* AIR — thought, tech, intention */
+.sec-air{max-width:520px;border-left:1px solid rgba(158,207,184,0.18);padding:4px 0 4px 32px;margin-bottom:clamp(32px,4vh,56px);animation:fadeUp 0.9s ease 0.64s both;}
+.sec-air p{font-family:'EB Garamond',serif;font-size:clamp(15px,2vw,18px);font-style:italic;color:rgba(240,232,216,0.38);line-height:1.65;margin-bottom:0.75em;}
+.sec-air p:last-child{margin:0;}
+.a-hi{color:rgba(158,207,184,0.62);font-style:normal;}
+
+/* FIRE — the central truth */
+.sec-fire{max-width:500px;text-align:center;margin-bottom:clamp(36px,5vh,68px);animation:fadeUp 0.9s ease 0.74s both;position:relative;}
+.fire-q{font-family:'EB Garamond',serif;font-size:clamp(18px,2.7vw,27px);font-style:italic;color:var(--white);line-height:1.45;position:relative;padding:0 18px;}
+.fire-q::before{content:'';position:absolute;left:0;top:8%;bottom:8%;width:1px;background:linear-gradient(to bottom,transparent,rgba(204,90,58,0.38),transparent);}
+.fire-q::after{content:'';position:absolute;right:0;top:8%;bottom:8%;width:1px;background:linear-gradient(to bottom,transparent,rgba(201,145,61,0.38),transparent);}
+.fire-em{color:var(--gold-light);}
+
+/* VOID CAPTURE — presence, the entry */
+.sec-cap{width:100%;max-width:470px;text-align:center;animation:fadeUp 0.9s ease 0.84s both;}
+.cap-ey{font-family:'Inconsolata',monospace;font-size:8px;letter-spacing:0.45em;text-transform:uppercase;color:rgba(201,145,61,0.32);margin-bottom:12px;display:block;}
+.cap-h{font-family:'Cinzel',serif;font-size:clamp(17px,2.8vw,25px);font-weight:400;color:var(--white);margin-bottom:8px;line-height:1.25;}
+.cap-h .g{color:var(--gold-light);}
+.cap-s{font-family:'EB Garamond',serif;font-size:15px;font-style:italic;color:var(--white-dim);margin-bottom:22px;line-height:1.6;}
+
+.form-row{display:flex;margin-bottom:9px;}
+.form-row input[type="email"]{font-family:'EB Garamond',serif;font-size:16px;background:rgba(5,4,10,0.75);border:1px solid rgba(201,145,61,0.15);border-right:none;border-radius:2px 0 0 2px;padding:13px 17px;color:var(--white);flex:1;outline:none;transition:border-color 0.3s;}
+.form-row input:focus{border-color:var(--gold);}
+.form-row input::placeholder{color:rgba(240,232,216,0.17);font-style:italic;}
+.form-row button{font-family:'Inconsolata',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;background:var(--gold);color:var(--void-bg);border:none;padding:13px 20px;border-radius:0 2px 2px 0;cursor:none;font-weight:500;transition:background 0.2s;white-space:nowrap;}
+.form-row button:hover{background:var(--gold-light);}
+.form-note{font-family:'Inconsolata',monospace;font-size:8px;letter-spacing:0.2em;color:rgba(240,232,216,0.13);text-transform:uppercase;margin-bottom:22px;}
+.succ{display:none;font-family:'EB Garamond',serif;font-size:18px;font-style:italic;color:var(--gold-light);margin-bottom:22px;}
+
+.sec-nav{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;}
+.sec-link{font-family:'Inconsolata',monospace;font-size:9px;letter-spacing:0.28em;text-transform:uppercase;color:rgba(240,232,216,0.18);text-decoration:none;transition:color 0.25s;display:flex;align-items:center;gap:7px;}
+.sec-link::before{content:'—';opacity:0.32;}
+.sec-link:hover{color:var(--gold-light);}
+
+footer{position:relative;z-index:10;text-align:center;padding:16px;border-top:1px solid var(--border);}
+.foot{font-family:'Cinzel',serif;font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:rgba(240,232,216,0.1);}
+.foot span{color:rgba(201,145,61,0.32);}
+
+@media(max-width:520px){
+  .form-row{flex-direction:column;}
+  .form-row input{border-right:1px solid rgba(201,145,61,0.15);border-bottom:none;border-radius:2px 2px 0 0;}
+  .form-row button{border-radius:0 0 2px 2px;}
+  .split-rule,.bg-left{display:none;}
+  .sec-air{padding-left:18px;}
+  .fire-q{padding:0 6px;}
+  .stages{flex-wrap:wrap;}
+  .stage{flex:0 0 auto;font-size:7px;padding:7px 12px;}
+}
+
+@keyframes fadeUp{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+<div class="cur-r" id="curR"></div>
+<div class="bg-left"></div>
+<div class="bg-right"></div>
+<div class="split-rule"></div>
+<div class="orb orb-w"></div>
+<div class="orb orb-e"></div>
+<div class="orb orb-f"></div>
+<div class="orb orb-v"></div>
+<div class="code-col" id="cA" style="left:1%;width:21%;"></div>
+<div class="code-col" id="cB" style="left:25%;width:17%;opacity:0.5;"></div>
+
+<main>
+
+  <!-- VOID: the opening -->
+  <div class="sec-void">
+    <div class="eyebrow">The Excavation</div>
+    <div class="title-wrap">
+      <span class="title-the">The</span>
+      <span class="title-main">Excavation</span>
+    </div>
+    <div class="stages">
+      <div class="stage" id="s0">Nigredo</div>
+      <div class="stage" id="s1">Albedo</div>
+      <div class="stage active" id="s2">Citrinitas</div>
+      <div class="stage" id="s3">Rubedo</div>
+    </div>
+  </div>
+
+  <!-- WATER: currency, flow, the honest thing -->
+  <div class="sec-water">
+    <p>You have been digging your entire life. Through the money that moved your labor like <span class="w-a">water through a straight pipe</span> — fast, controlled, and stripped of everything that made it alive. Through the food grown in severed soil. Through the noise sold as connection and the attention sold as engagement.</p>
+    <p><strong>You kept digging anyway. Because you could not shake the feeling that something real was underneath all of it.</strong></p>
+  </div>
+
+  <!-- EARTH: five recognitions — each carries its element in color only -->
+  <div class="sec-earth">
+    <div class="e-card">
+      <span class="e-sym">≋</span>
+      <p class="e-txt">You held your own keys and felt something that had nothing to do with price — the first honest relationship with your own stored labor.</p>
+    </div>
+    <div class="e-card">
+      <span class="e-sym">◉</span>
+      <p class="e-txt">You fasted and on day two the noise lifted and something underneath spoke in a voice that every other tool had failed to reach.</p>
+    </div>
+    <div class="e-card">
+      <span class="e-sym">∿</span>
+      <p class="e-txt">You felt a tone move through your spine once and did not have a word for it. You have not forgotten it.</p>
+    </div>
+    <div class="e-card">
+      <span class="e-sym">△</span>
+      <p class="e-txt">You showed up with a shovel and were told to put it down. You kept it. The isolation was real. So was the knowing underneath it.</p>
+    </div>
+    <div class="e-card">
+      <span class="e-sym">◈</span>
+      <p class="e-txt">You have always sensed that the money, the food, the body, the sound, the loneliness — are not separate problems. They are one burial with many layers. And you were correct.</p>
+    </div>
+  </div>
+
+  <!-- AIR: thought, technology, intention as the arrow -->
+  <div class="sec-air">
+    <p>The same invisible systems that buried the signal can be <span class="a-hi">reprogrammed to excavate it.</span></p>
+    <p>The arrow of intention, aimed at your attention for someone else's purpose — turned. The tools that automated your distraction — used instead to return the hours that genuine presence requires. <span class="a-hi">Same technology. Completely different direction.</span></p>
+  </div>
+
+  <!-- FIRE: transformation, the alchemical truth -->
+  <div class="sec-fire">
+    <p class="fire-q">
+      "The alchemists were never trying to make gold from lead.<br>
+      They were describing what happens when a human being<br>
+      digs long enough through everything they are not.<br><br>
+      <em class="fire-em">The gold was never at the bottom of the hole.<br>
+      It was always the one holding the shovel.</em>"
+    </p>
+  </div>
+
+  <!-- VOID: presence, the entry point, the ground of all things -->
+  <div class="sec-cap">
+    <span class="cap-ey">// enter the work</span>
+    <h2 class="cap-h">Weekly transmissions from <span class="g">inside the excavation.</span></h2>
+    <p class="cap-s">One layer at a time — for the people who kept the shovel. The five paths. The honest money. The living soil. The voice and the spine. The interior work that no system can do for you, and the tools that finally clear the ground for it.</p>
+
+    <div id="fW">
+      <div class="form-row">
+        <input type="email" id="em" placeholder="Your email address">
+        <button onclick="join()">Begin Digging →</button>
+      </div>
+      <p class="form-note">Free · No ads · Sovereign · Unsubscribe anytime</p>
+    </div>
+    <p class="succ" id="sc">✦ You are in. The first transmission arrives soon.</p>
+
+    <div class="sec-nav">
+      <a href="hidden-in-the-codes-manifesto-v3.html" class="sec-link">Read the full manifesto</a>
+      <a href="signal-audit.html" class="sec-link">Take the signal audit</a>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p class="foot"><span>The Excavation</span> &nbsp;·&nbsp; Hidden In The Codes &nbsp;·&nbsp; Lead into gold</p>
+</footer>
+
+<script>
+const cur=document.getElementById('cur'),ring=document.getElementById('curR');
+let mx=window.innerWidth/2,my=window.innerHeight/2,rx=mx,ry=my;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function t(){rx+=(mx-rx)*0.09;ry+=(my-ry)*0.09;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(t);})();
+
+const F=['// breathe','intention()','Pb → Au','∿∿∿∿','kosmos();','root.true','signal++','const self','= remember','fast(day:2)','voice.aim()','copper.vortex','soil.live()','21000000','key: yours','// no gate','nigredo;','albedo;','rubedo;','return gold','0x TRUTH','while(dig)','air.carry()','fire.forge()','earth.hold()','void.all()','presence++','noise--','// found it','always there'];
+function bld(el){let h='';for(let i=0;i<55;i++){const f=F[Math.floor(Math.random()*F.length)],op=(Math.random()*0.09+0.02).toFixed(2),d=(Math.random()*10).toFixed(1),du=(Math.random()*7+8).toFixed(1);h+=`<div style="opacity:${op};animation:fc ${du}s ease-in-out ${d}s infinite alternate">${f}</div>`;}el.innerHTML=h;}
+const st=document.createElement('style');st.textContent='@keyframes fc{from{opacity:0.01}to{opacity:1}}';document.head.appendChild(st);
+bld(document.getElementById('cA'));bld(document.getElementById('cB'));
+
+const ss=[0,1,2,3].map(i=>document.getElementById('s'+i));
+let cs=2;
+setInterval(()=>{ss[cs].classList.remove('active');cs=(cs+1)%4;ss[cs].classList.add('active');},3800);
+
+async function join(){
+  const email=document.getElementById('em').value.trim();
+  if(!email||!email.includes('@')){document.getElementById('em').style.borderColor='rgba(204,90,58,0.4)';return;}
+  try{await fetch('https://formspree.io/f/xnjbwwkj',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,source:'The Excavation — Landing v2',_subject:'⛏ New Subscriber — The Excavation'})});}catch(e){}
+  document.getElementById('fW').style.display='none';
+  document.getElementById('sc').style.display='block';
+}
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.activeElement.id==='em')join();});
+</script>
+</body>
+</html>
